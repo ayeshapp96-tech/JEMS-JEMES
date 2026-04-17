@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASB Movies</title>
+    <!-- Tailwind CSS -->
+    <script>
+        window.onerror = function (message, source, lineno, colno, error) {
+            document.body.innerHTML = "<div style='padding:20px; color:white; background:black;'><h1 style='color:red;'>🚨 FATAL ERROR 🚨</h1><p><b>Message:</b> " + message + "</p><p><b>File:</b> " + source + ":" + lineno + "</p></div>";
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = { theme: { extend: { colors: { netflixRed: '#e50914', netflixDark: '#141414', } } } }
+    </script>
+</head>
+
+<body class="bg-netflixDark text-white overflow-hidden" id="body">
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed top-20 right-4 bg-green-500 text-white px-6 py-3 rounded shadow-lg z-[100] transform translate-x-full transition-transform duration-300 font-bold">
+        Message
+    </div>
+
+    <!-- Splash Screen -->
+    <div id="splash-screen"
+        class="fixed inset-0 bg-[#000000] flex flex-col justify-center items-center z-50 transition-opacity duration-1000">
+        <h1 class="text-6xl md:text-8xl brand-title mb-10 text-netflixRed">ASB STUDIO</h1>
+        <div class="classic-loader"></div>
+    </div>
+
+    <!-- Onboarding Screen -->
+    <div id="onboarding-screen" class="hidden fixed inset-0 z-40 overflow-y-auto bg-black text-white">
+        <div class="min-h-screen flex flex-col items-center justify-center p-6 sm:p-12 relative animate-fade">
+
+            <h1 class="text-3xl font-bold text-netflixRed mb-8 md:absolute top-8 left-8 brand-title">ASB STUDIO</h1>
+
+            <div class="w-full max-w-xl text-center relative z-10" id="onboarding-content">
+                <div class="w-full mb-8 flex justify-center">
+                    <img src="https://assets.nflxext.com/ffe/siteui/vlv3/a73c4363-1dcd-4719-b3b1-3725418fd91d/fe1147dd-78be-44aa-a0e5-2d2994305a13/IN-en-20231016-popsignuptwoweeks-perspective_alpha_website_large.jpg"
+                        class="w-full max-w-md h-[400px] object-cover opacity-90 rounded-sm shadow-xl"
+                        alt="Cinematic World">
+                </div>
+
+                <h2 class="text-3xl sm:text-5xl font-bold mb-4 px-2" id="onboard-title">Unlimited movies, TV shows, and
+                    more.</h2>
+                <p class="text-gray-300 text-lg sm:text-xl mb-10" id="onboard-desc">Watch anywhere. Cancel anytime.</p>
+
+                <div class="flex gap-2 justify-center mb-8">
+                    <div class="h-2 w-8 bg-netflixRed rounded-full" id="dot1"></div>
+                    <div class="h-2 w-2 bg-gray-600 rounded-full transition-all duration-300" id="dot2"></div>
+                    <div class="h-2 w-2 bg-gray-600 rounded-full transition-all duration-300" id="dot3"></div>
+                </div>
+
+                <div class="flex flex-col gap-4 mt-6">
+                    <button onclick="nextOnboarding()"
+                        class="w-full btn-primary py-4 text-xl tracking-wide">Next</button>
+                    <button onclick="skipOnboarding()"
+                        class="w-full text-gray-400 py-3 text-lg font-bold hover:text-white transition">Skip</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="hidden fixed inset-0 z-40 overflow-y-auto">
+        <div class="min-h-screen bg-cover bg-center relative flex w-full h-full sm:items-center sm:justify-center"
+            style="background-image: url('https://assets.nflxext.com/ffe/siteui/vlv3/a73c4363-1dcd-4719-b3b1-3725418fd91d/fe1147dd-78be-44aa-a0e5-2d2994305a13/IN-en-20231016-popsignuptwoweeks-perspective_alpha_website_large.jpg');">
+
+            <!-- Fading Overlay -->
+            <div class="absolute inset-0 bg-black/50 hidden sm:block"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-black/80 hidden sm:block">
+            </div>
+
+            <!-- Logo -->
+            <div class="absolute top-4 left-6 sm:top-6 sm:left-12 z-50">
+                <h1 class="text-4xl brand-title text-netflixRed">ASB STUDIO</h1>
+            </div>
+
+            <!-- Auth Box -->
+            <div
+                class="relative z-10 w-full sm:w-[450px] login-box px-[5%] py-10 sm:px-[68px] sm:pt-[60px] sm:pb-[40px] min-h-screen sm:min-h-0 bg-black sm:bg-black/80 flex flex-col pt-24">
+                <h2 class="text-[32px] font-bold mb-7 text-white" id="auth-title">Sign In</h2>
+
+                <form id="auth-form" onsubmit="handleAuth(event)">
+                    <div class="mb-4 relative rounded overflow-hidden">
+                        <input type="email" id="email" required
+                            class="w-full h-14 bg-[#333] border-none text-white px-5 pt-4 pb-1 text-[16px] peer placeholder-transparent focus:outline-none focus:bg-[#454545]"
+                            placeholder="Email or phone number">
+                        <label for="email"
+                            class="absolute left-5 top-4 text-[#8c8c8c] text-[15px] transition-all duration-200 peer-placeholder-shown:text-[15px] peer-placeholder-shown:top-4 peer-focus:text-[11px] peer-focus:top-1.5 peer-valid:text-[11px] peer-valid:top-1.5 font-medium pointer-events-none">Email
+                            or phone number</label>
+                        <div
+                            class="absolute bottom-0 left-0 w-full h-[2px] bg-[#e87c03] transform scale-x-0 peer-focus:scale-x-100 transition-transform duration-200 origin-left">
+                        </div>
+                    </div>
+
+                    <div class="mb-4 relative rounded overflow-hidden">
+                        <input type="password" id="password" required
+                            class="w-full h-14 bg-[#333] border-none text-white px-5 pt-4 pb-1 text-[16px] peer placeholder-transparent focus:outline-none focus:bg-[#454545]"
+                            placeholder="Password">
+                        <label for="password"
+                            class="absolute left-5 top-4 text-[#8c8c8c] text-[15px] transition-all duration-200 peer-placeholder-shown:text-[15px] peer-placeholder-shown:top-4 peer-focus:text-[11px] peer-focus:top-1.5 peer-valid:text-[11px] peer-valid:top-1.5 font-medium pointer-events-none">Password</label>
+                        <div
+                            class="absolute bottom-0 left-0 w-full h-[2px] bg-[#e87c03] transform scale-x-0 peer-focus:scale-x-100 transition-transform duration-200 origin-left">
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-[#e50914] hover:bg-[#c11119] text-white font-bold h-12 rounded transition-colors text-[16px] mt-6"
+                        id="auth-btn">Sign In</button>
+
+                    <div class="flex justify-between items-center text-[#b3b3b3] text-[13px] mt-4 mb-10">
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 accent-gray-500 rounded bg-[#333] border-none"
+                                checked> Remember me
+                        </label>
+                        <a href="#" class="hover:underline">Need help?</a>
+                    </div>
+                </form>
+
+                <div class="mt-4 text-[#737373] text-[16px]">
+                    <span id="auth-switch-text">New to ASB Studio?</span>
+                    <button onclick="toggleAuthMode()" class="text-white hover:underline focus:outline-none"
+                        id="auth-switch-btn">Sign up now.</button>
+                </div>
+
+                <div class="mt-8 pt-4 mb-4">
+                    <p class="text-[13px] text-[#8c8c8c] text-center mb-4 border-b border-gray-700/50 pb-4">OR</p>
+                    <button onclick="guestLogin()"
+                        class="w-full bg-[rgba(109,109,110,0.7)] hover:bg-[rgba(109,109,110,0.4)] text-white font-bold h-12 rounded transition-colors text-[15px] mb-4">
+                        Use a Guest Account
+                    </button>
+                    <div class="flex gap-4">
+                        <button onclick="dummyOauth('Google')"
+                            class="flex-1 bg-white text-black font-bold h-12 rounded flex justify-center items-center gap-2 hover:bg-gray-200 transition">
+                            <i class="fa-brands fa-google text-lg"></i>
+                        </button>
+                        <button onclick="dummyOauth('Apple')"
+                            class="flex-1 bg-black border border-gray-600 text-white font-bold h-12 rounded flex justify-center items-center gap-2 hover:bg-[#222] transition">
+                            <i class="fa-brands fa-apple text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p class="text-[13px] text-[#8c8c8c] mt-8 mb-4">
+                    This page is strictly an ASB Studio production protected by reCAPTCHA to ensure you're not a bot. <a
+                        href="#" class="text-[#0071eb] hover:underline">Learn more.</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit/Add Profile Modal -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-[60] bg-black/90 flex flex-col justify-center items-center">
+        <div class="w-full max-w-lg p-8">
+            <h2 class="text-4xl font-medium mb-8 text-white" id="profile-modal-title">Edit Profile</h2>
+            <div class="flex flex-col sm:flex-row gap-6 border-b border-gray-700 pb-8 mb-8">
+                <!-- Pro Pic Upload -->
+                <div class="relative shrink-0">
+                    <label class="cursor-pointer group flex flex-col items-center">
+                        <div
+                            class="w-32 h-32 rounded bg-gray-800 relative overflow-hidden border-2 border-transparent group-hover:border-white transition">
+                            <img id="profile-modal-pic"
+                                src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png"
+                                class="w-full h-full object-cover">
+                            <div
+                                class="absolute inset-0 bg-black/50 hidden group-hover:flex items-center justify-center">
+                                <i class="fa-solid fa-camera text-2xl text-white"></i>
+                            </div>
+                        </div>
+                        <input type="file" id="profile-pic-input" class="hidden" accept="image/*"
+                            onchange="handleProfilePicQueue(this)">
+                    </label>
+                </div>
+                <!-- Controls -->
+                <div class="flex-1">
+                    <input type="text" id="profile-name-input"
+                        class="w-full bg-[#666] text-white p-2 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-white"
+                        placeholder="Name">
+                    <label class="flex items-center gap-2 text-gray-300 font-medium cursor-pointer">
+                        <input type="checkbox" id="profile-kids-input" class="w-5 h-5 accent-white"> Kid's Profile
+                    </label>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="saveProfile()"
+                    class="bg-white text-black font-bold px-8 py-2 rounded hover:bg-gray-300 transition text-lg w-full sm:w-auto">Save</button>
+                <button onclick="closeProfileModal()"
+                    class="bg-transparent border border-gray-500 text-gray-400 font-bold px-8 py-2 rounded hover:text-white hover:border-white transition text-lg w-full sm:w-auto">Cancel</button>
+            </div>
+            <button id="delete-profile-btn" onclick="deleteEditingProfile()"
+                class="mt-8 text-red-600 hover:text-red-500 font-bold border border-red-600 px-4 py-2 rounded transition w-full sm:w-auto">Delete
+                Profile</button>
+        </div>
+    </div>
+
+    <!-- Main App Layout -->
+    <div id="main-app" class="hidden h-screen w-full flex flex-col overflow-hidden">
+
+        <!-- Navbar -->
+        <nav class="fixed top-0 w-full z-40 bg-gradient-to-b from-black/90 to-transparent transition-all duration-300"
+            id="navbar">
+            <div class="flex items-center justify-between px-4 sm:px-12 py-4">
+                <div class="flex items-center gap-8">
+                    <h1 class="text-xl sm:text-3xl font-bold text-netflixRed cursor-pointer tracking-wider"
+                        onclick="navigate('home')">ASB MOVIES</h1>
+                    <div class="hidden md:flex gap-6 text-sm font-medium">
+                        <a href="#" onclick="navigate('home')"
+                            class="hover:text-gray-300 transition nav-link font-bold">Home</a>
+                        <a href="#" onclick="navigate('browse')"
+                            class="hover:text-gray-300 transition nav-link">Movies</a>
+                        <a href="#" onclick="navigate('mylist')" class="hover:text-gray-300 transition nav-link">My
+                            List</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <button onclick="navigate('search')" class="text-xl hover:text-gray-300"><i
+                            class="fa-solid fa-search"></i></button>
+                    <!-- Profile Dropdown -->
+                    <div class="relative cursor-pointer group" onclick="navigate('profile')">
+                        <div class="flex items-center gap-2">
+                            <img id="nav-profile-pic"
+                                src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png"
+                                class="w-8 h-8 rounded shrink-0 object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main id="app-content" class="flex-1 overflow-y-auto no-scrollbar pb-20 md:pb-0 relative">
+
+            <!-- Home -->
+            <div id="home-view" class="view pb-8">
+                <div id="hero-banner" class="w-full relative bg-black/50 overflow-hidden"
+                    style="height: 60vh; min-height: 400px; max-height: 800px;"></div>
+                <div id="category-rows" class="pl-4 sm:pl-12 -mt-16 sm:-mt-24 relative z-20 space-y-8"></div>
+            </div>
+
+            <!-- Search -->
+            <div id="search-view" class="view hidden pt-24 px-4 sm:px-12 min-h-screen">
+                <div
+                    class="flex items-center bg-[#333] rounded px-4 py-3 mb-8 max-w-4xl mx-auto border border-gray-600 focus-within:border-white transition-colors">
+                    <i class="fa-solid fa-search text-gray-400 text-xl"></i>
+                    <input type="text" id="search-input" placeholder="Movies, actors, genres..."
+                        class="bg-transparent border-none outline-none text-white w-full px-4 text-lg md:text-xl"
+                        oninput="handleSearch()">
+                    <button onclick="startVoiceSearch()" class="text-gray-400 hover:text-white px-2"><i
+                            class="fa-solid fa-microphone text-xl"></i></button>
+                </div>
+
+                <div id="search-results"
+                    class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 max-w-full">
+                </div>
+                <div id="search-empty" class="text-center text-gray-500 mt-20 hidden">
+                    <i class="fa-solid fa-film text-6xl mb-4 opacity-50"></i>
+                    <h3 class="text-xl">No movies found</h3>
+                </div>
+            </div>
+
+            <!-- Browse -->
+            <div id="browse-view" class="view hidden pt-24 px-4 sm:px-12 min-h-screen">
+                <div class="flex items-center gap-6 mb-8">
+                    <h2 class="text-3xl font-bold">Movies</h2>
+                    <select id="genre-select" onchange="filterBrowse()"
+                        class="bg-black border border-white text-white py-1 px-4 text-sm font-bold shadow appearance-none outline-none cursor-pointer">
+                        <option value="All">All Genres</option>
+                        <option value="Action">Action</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Sri Lankan Movies">Sri Lankan Movies</option>
+                        <option value="Horror">Horror</option>
+                    </select>
+                </div>
+                <div id="browse-results"
+                    class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4 pb-20"></div>
+            </div>
+
+            <!-- Movie Detail View -->
+            <div id="details-view" class="view hidden pb-12 pt-0 w-full min-h-screen">
+                <div id="detail-backdrop" class="relative w-full h-[50vh] sm:h-[70vh] bg-cover bg-center">
+                    <div class="absolute inset-0 bg-gradient-to-t from-netflixDark via-netflixDark/60 to-transparent">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-netflixDark via-netflixDark/60 to-transparent">
+                    </div>
+                    <div class="absolute bottom-0 left-0 p-4 sm:p-12 w-full sm:w-2/3">
+                        <h1 id="detail-title" class="text-4xl sm:text-6xl font-bold mb-4 drop-shadow-lg text-white">
+                            Movie Title</h1>
+                        <div
+                            class="flex items-center gap-4 text-sm sm:text-base font-semibold text-gray-300 mb-6 drop-shadow">
+                            <span id="detail-match" class="text-green-500">New</span>
+                            <span id="detail-year">2024</span>
+                            <span class="border border-gray-500 px-1 rounded text-xs">HD</span>
+                            <span id="detail-rating">PG-13</span>
+                        </div>
+                        <p id="detail-desc"
+                            class="text-base sm:text-lg text-gray-200 mb-8 line-clamp-3 sm:line-clamp-none drop-shadow">
+                            Description goes here.</p>
+
+                        <!-- Actions -->
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-4 mb-4">
+                            <button onclick="playVideo()"
+                                class="bg-white text-black px-6 sm:px-8 py-2 sm:py-3 rounded md:rounded bg-white hover:bg-gray-300 transition font-bold text-lg flex items-center justify-center gap-2 w-full sm:w-auto shadow">
+                                <i class="fa-solid fa-play"></i> Play
+                            </button>
+                            <button onclick="downloadMovie()"
+                                class="bg-[#333]/80 text-white px-6 sm:px-8 py-2 sm:py-3 rounded md:rounded hover:bg-[#333] transition font-bold text-lg flex items-center justify-center gap-2 w-full sm:w-auto backdrop-blur-sm shadow">
+                                <i class="fa-solid fa-download"></i> Download
+                            </button>
+
+                            <div class="flex gap-4 w-full sm:w-auto justify-center sm:justify-start mt-4 sm:mt-0">
+                                <button onclick="toggleMyList()"
+                                    class="flex flex-col items-center text-gray-400 hover:text-white transition group relative">
+                                    <div class="w-10 h-10 border-2 border-gray-400 rounded-full flex items-center justify-center group-hover:border-white mb-2"
+                                        id="detail-list-icon">
+                                        <i class="fa-solid fa-plus text-xl"></i>
+                                    </div>
+                                    <span class="text-xs">My List</span>
+                                </button>
+                                <button onclick="showToast('You rated this movie successfully!')"
+                                    class="flex flex-col items-center text-gray-400 hover:text-white transition group">
+                                    <div
+                                        class="w-10 h-10 border-2 border-gray-400 rounded-full flex items-center justify-center group-hover:border-white mb-2">
+                                        <i class="fa-regular fa-thumbs-up text-xl"></i>
+                                    </div>
+                                    <span class="text-xs">Rate</span>
+                                </button>
+                                <button onclick="simulateShare()"
+                                    class="flex flex-col items-center text-gray-400 hover:text-white transition group">
+                                    <div
+                                        class="w-10 h-10 border-2 border-gray-400 rounded-full flex items-center justify-center group-hover:border-white mb-2">
+                                        <i class="fa-solid fa-share-nodes text-xl"></i>
+                                    </div>
+                                    <span class="text-xs">Share</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-4 sm:px-12 grid grid-cols-1 md:grid-cols-3 gap-8 mt-4 sm:mt-8">
+                    <div class="md:col-span-2">
+                        <div class="mb-8">
+                            <h3 class="text-xl font-bold mb-4 border-b-4 border-netflixRed inline-block pb-1">Details
+                            </h3>
+                            <div class="text-gray-300 leading-relaxed grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div><span class="text-gray-500">Cast:</span> <span id="detail-cast"></span></div>
+                                <div><span class="text-gray-500">Director:</span> <span id="detail-director"></span>
+                                </div>
+                                <div><span class="text-gray-500">Genre:</span> <span id="detail-genre"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-4 sm:px-12 mt-8">
+                    <h3 class="text-2xl font-bold mb-4">More Like This</h3>
+                    <div id="detail-similar"
+                        class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
+                </div>
+            </div>
+
+            <!-- Video Player Full Screen -->
+            <div id="player-view"
+                class="view hidden fixed inset-0 z-50 bg-black flex flex-col justify-center items-center">
+                <!-- Back Button overlay -->
+                <button onclick="closePlayer()"
+                    class="absolute top-4 left-4 sm:top-8 sm:left-8 z-[60] bg-black/50 text-white hover:text-netflixRed transition w-12 h-12 rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-arrow-left text-2xl"></i>
+                </button>
+
+                <div class="w-full h-full relative group">
+                    <!-- Standard HTML5 Video implementation to ensure skipping/pausing works perfectly -->
+                    <video id="hls-video" class="w-full h-full" crossorigin="anonymous" playsinline controls
+                        controlsList="nodownload">
+                        <track id="video-subs" kind="subtitles" srclang="en" label="English" default>
+                    </video>
+                </div>
+            </div>
+
+            <!-- My List View -->
+            <div id="mylist-view" class="view hidden pt-24 px-4 sm:px-12 min-h-screen">
+                <h2 class="text-2xl sm:text-3xl font-bold mb-8">My List</h2>
+                <div id="mylist-results"
+                    class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 sm:gap-4"></div>
+                <div id="mylist-empty" class="text-center text-gray-500 mt-20 hidden">
+                    <i class="fa-solid fa-plus-circle text-6xl mb-4 opacity-50"></i>
+                    <h3 class="text-xl">Your list is empty</h3>
+                </div>
+            </div>
+
+            <!-- Downloads View -->
+            <div id="downloads-view" class="view hidden pt-24 px-4 sm:px-12 min-h-screen">
+                <h2 class="text-2xl sm:text-3xl font-bold mb-8">Downloads</h2>
+                <div id="downloads-results" class="flex flex-col gap-4 max-w-4xl mx-auto"></div>
+                <div id="downloads-empty" class="text-center text-gray-500 mt-20 hidden flex flex-col items-center">
+                    <div class="w-32 h-32 rounded-full bg-[#333] flex items-center justify-center mb-6">
+                        <i class="fa-solid fa-download text-5xl text-gray-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Never be without ASB Movies</h3>
+                </div>
+            </div>
+
+            <!-- Profile View -->
+            <div id="profile-view"
+                class="view hidden fixed inset-0 z-50 bg-netflixDark flex flex-col justify-center items-center overflow-auto py-12">
+                <h1 class="text-3xl sm:text-5xl text-white font-medium mb-12" id="profile-heading">Who's watching?</h1>
+                <div class="flex flex-wrap justify-center gap-4 sm:gap-8 max-w-5xl px-4" id="profiles-container">
+                    <!-- Dynamic Profiles -->
+                </div>
+                <button id="manage-profiles-toggle" onclick="toggleEditProfilesMode()"
+                    class="mt-16 border border-gray-500 text-gray-500 hover:text-white hover:border-white px-6 py-2 tracking-widest text-lg transition duration-200 uppercase">Manage
+                    Profiles</button>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view hidden pt-24 px-4 sm:px-12 min-h-screen max-w-4xl mx-auto w-full pb-32">
+                <h2 class="text-3xl font-bold mb-8">Account Settings</h2>
+                <button onclick="logout()"
+                    class="w-full bg-[#181818] border border-[#333] hover:bg-[#e50914] text-white py-4 rounded font-bold text-lg transition shadow-lg mb-8">Sign
+                    Out</button>
+            </div>
+
+            <!-- Footer (Desktop & Web) -->
+            <footer
+                class="text-gray-400 pb-20 md:pb-8 px-6 sm:px-12 mt-12 bg-black w-full relative bottom-0 border-t border-gray-800 pt-8">
+                <div class="max-w-6xl mx-auto flex flex-col gap-6">
+
+                    <!-- Email Portal / Contact Form -->
+                    <div class="bg-[#181818] p-6 rounded-xl border border-gray-800 my-4 max-w-xl">
+                        <h3 class="text-xl font-bold mb-4 text-[#e50914] flex items-center gap-2">
+                            <i class="fa-solid fa-envelope"></i> Contact ASBMovies
+                        </h3>
+                        <form action="mailto:sandipaboawatta@gmail.com" method="post" enctype="text/plain"
+                            class="flex flex-col gap-3">
+                            <input type="text" name="Name" placeholder="Your Name"
+                                class="bg-[#333] p-3 rounded text-white outline-none border border-transparent focus:border-gray-500 transition"
+                                required>
+                            <textarea name="Message" placeholder="Your Message"
+                                class="bg-[#333] p-3 rounded text-white outline-none h-24 resize-none border border-transparent focus:border-gray-500 transition"
+                                required></textarea>
+                            <button type="submit"
+                                class="bg-[#e50914] py-3 rounded font-bold text-white hover:bg-red-700 transition shadow">Send
+                                Email</button>
+                        </form>
+                    </div>
+
+                    <div class="flex mt-4 gap-6 items-center">
+                        <span class="text-lg font-bold text-white">Direct Email: sandipaboawatta@gmail.com</span>
+                    </div>
+
+                    <div class="text-sm mt-4 text-justify leading-relaxed">
+                        <p class="mb-4">
+                            ASBMovies offers a top-notch streaming experience, giving you instant access to a diverse
+                            library of high-quality movies with English subtitles without the hassle of registration.
+                            With its extensive database and seamless interface, the platform stands out as a top-notch
+                            destination for movie lovers looking for free, premium content at their fingertips.
+                        </p>
+                        <p>
+                            Please note that ASBMovies operates strictly as a directory; we do not store any media files
+                            on our own servers. Instead, our service facilitates access by providing links to content
+                            hosted on independent, third-party platforms. The full rights to the films featured here
+                            belong to ASBMovies production (AYESHMANTHA SANDIPANA BOWATTA).
+                        </p>
+                    </div>
+
+                    <div class="flex items-center justify-between border-t border-gray-800 pt-4 mt-4">
+                        <p class="text-xs text-gray-600">© 2026 ASB Movies Sri Lanka. All
+                            Rights Reserved.</p>
+                        <a href="admin.html" class="text-xs text-gray-600 hover:text-white transition">Admin Portal</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+
+        <!-- Bottom Mobile Menu -->
+        <nav class="md:hidden fixed bottom-0 w-full bg-black/95 backdrop-blur z-40 transition-transform duration-300"
+            id="bottom-nav">
+            <div class="flex justify-around items-center h-16 px-2 pb-safe text-[10px] font-semibold text-gray-500">
+                <button onclick="navigate('home')"
+                    class="flex flex-col items-center justify-center w-16 h-full gap-1 hover:text-white nav-btn active"
+                    data-target="home">
+                    <i class="fa-solid fa-house text-xl mb-0.5"></i> Home
+                </button>
+                <button onclick="navigate('search')"
+                    class="flex flex-col items-center justify-center w-16 h-full gap-1 hover:text-white nav-btn"
+                    data-target="search">
+                    <i class="fa-solid fa-magnifying-glass text-xl mb-0.5"></i> Search
+                </button>
+                <button onclick="navigate('browse')"
+                    class="flex flex-col items-center justify-center w-16 h-full gap-1 hover:text-white nav-btn"
+                    data-target="browse">
+                    <i class="fa-solid fa-film text-xl mb-0.5"></i> Movies
+                </button>
+                <button onclick="navigate('mylist')"
+                    class="flex flex-col items-center justify-center w-16 h-full gap-1 hover:text-white nav-btn"
+                    data-target="mylist">
+                    <i class="fa-regular fa-bookmark text-xl mb-0.5"></i> List
+                </button>
+                <button onclick="navigate('downloads')"
+                    class="flex flex-col items-center justify-center w-16 h-full gap-1 hover:text-white nav-btn"
+                    data-target="downloads">
+                    <i class="fa-solid fa-circle-arrow-down text-xl mb-0.5"></i> Downloads
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.10.0/firebase-storage-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
